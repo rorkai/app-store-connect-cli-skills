@@ -268,16 +268,13 @@ asc iap setup \
   --output json
 ```
 
-Capture `.iapId` from the setup JSON, then create the version and metadata:
+Capture `.iapId` and `.versionId` from the setup JSON. Setup creates or reuses
+the IAP version; use its `.versionId` for version-scoped metadata:
 
 ```bash
-asc iap versions list --iap-id "IAP_ID" --state PREPARE_FOR_SUBMISSION --paginate --output json
-# If and only if the list has zero matches:
-asc iap versions create --iap-id "IAP_ID" --output json
-# For one match, reuse .data[0].id. For more than one, stop and require an explicit IAP_VERSION_ID.
-asc iap versions localizations list --version-id "IAP_VERSION_ID" --paginate --output json
+asc iap versions localizations list --version-id "VERSION_ID" --paginate --output json
 # If and only if en-US is missing:
-asc iap versions localizations create --version-id "IAP_VERSION_ID" --locale "en-US" --name "Pro Lifetime" --description "Unlock everything forever"
+asc iap versions localizations create --version-id "VERSION_ID" --locale "en-US" --name "Pro Lifetime" --description "Unlock everything forever"
 # Otherwise, if and only if the resolved en-US values differ:
 asc iap versions localizations update --localization-id "IAP_LOC_ID" --name "Pro Lifetime" --description "Unlock everything forever"
 # Otherwise, do nothing.
@@ -285,7 +282,8 @@ asc iap versions localizations update --localization-id "IAP_LOC_ID" --name "Pro
 
 Notes:
 - `setup` verifies the created IAP and price schedule by default; verify the
-  version localization with its version-scoped list command.
+  version localization with its version-scoped list command. It creates or
+  reuses the IAP version and returns its ID as `.versionId`.
 - Use `--start-date` for scheduled pricing.
 - Use `--tier` or `--price-point-id` when you want deterministic tier- or ID-based setup.
 
