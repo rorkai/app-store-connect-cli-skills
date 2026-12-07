@@ -65,6 +65,7 @@ Use this skill when you need to run or design `asc` commands for App Store Conne
 - `--pretty` is only valid with JSON output.
 - Raw `asc api` responses print Apple's JSON envelope as minified JSON by default;
   `--pretty` indents it, and an empty response body prints nothing.
+- Put `--error-format json` before the command when automation needs structured failures. It writes a versioned error envelope to stderr; inspect `error.hint` for recovery guidance while keeping the exit status authoritative. This is separate from `--output json`, which controls successful result data.
 - Check the exit status as well as stdout. Failed batch operations can emit partial receipts; inspect completed actions and resource IDs before retrying mutations.
 
 ## Authentication and defaults
