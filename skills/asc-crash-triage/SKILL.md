@@ -34,7 +34,13 @@ List recent feedback (newest first):
 
 ## Performance diagnostics (hangs, disk writes, launches)
 
-Requires a build ID. Resolve via `asc builds info --app "APP_ID" --latest --platform IOS` or `asc builds list --app "APP_ID" --sort -uploadedDate --limit 5`.
+Keep an explicitly requested build. For an App Store release, use its linked build ID. The newest upload may be a TestFlight build.
+
+1. Run `asc versions list --app "APP_ID" --platform IOS --include build --paginate --output json`. Replace `IOS` with the requested platform.
+2. Select the requested version. For the current release, keep versions with `appVersionState` of `READY_FOR_DISTRIBUTION` or, only when that field is absent, `appStoreState` of `READY_FOR_SALE`. Choose the newest by `createdDate`.
+3. Pass that version's `relationships.build.data.id` as `--build-id`. If the release or linked build is missing, report that instead of substituting another upload.
+
+If the CLI confirms the build exists but has no diagnostic data, report that result. Apple needs significant usage and may take several days to collect diagnostics. If the build itself is missing, verify its ID.
 
 - List diagnostic signatures: `asc performance diagnostics list --build-id "BUILD_ID"`
 - Filter by type: `asc performance diagnostics list --build-id "BUILD_ID" --diagnostic-type "HANGS"`
