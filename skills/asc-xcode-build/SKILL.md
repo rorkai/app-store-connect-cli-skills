@@ -212,6 +212,15 @@ xcodebuild -showBuildSettings -scheme "App"
 - Verify the Apple ID is logged into Xcode.
 - Verify profiles with the `asc-signing-setup` skill.
 
+### `exportArchive Failed to Use Accounts` with `--wait`
+
+With `--wait`, `asc xcode export` uses direct upload, and the upload goes through the Apple ID signed into Xcode, not the asc API key. When Xcode has no usable account (a headless session, an expired Xcode login), the export fails even though `asc auth status` is healthy. Export locally, then upload with the API key:
+
+```bash
+asc xcode export --archive-path ".asc/artifacts/App.xcarchive" --ipa-path ".asc/artifacts/App.ipa" --output json
+asc builds upload --app "APP_ID" --ipa ".asc/artifacts/App.ipa" --wait
+```
+
 ### CFBundleVersion too low
 
 ```bash
