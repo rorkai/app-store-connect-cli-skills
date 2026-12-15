@@ -15,6 +15,15 @@ Use this skill to keep App Store metadata in sync with App Store Connect. Prefer
 asc metadata pull --app "APP_ID" --version "1.2.3" --platform IOS --dir "./metadata"
 ```
 
+`--platform` selects one platform's App Store version. An app that ships the same release on more than one platform (for example iOS and tvOS) has one version per platform, each with its own version localizations. List the versions first, then run pull, validate and apply once per platform:
+
+```bash
+asc versions list --app "APP_ID" --latest --output table
+asc metadata pull --app "APP_ID" --version "1.2.3" --platform TV_OS --dir "./metadata-tvos"
+```
+
+A write to one platform leaves the other platforms' versions unchanged, and the output does not say so. After applying, pull each platform again to confirm.
+
 If the app has multiple app-info records, resolve the app-info ID first and pass it explicitly:
 
 ```bash
