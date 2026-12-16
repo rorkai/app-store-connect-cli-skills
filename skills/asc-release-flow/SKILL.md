@@ -25,7 +25,7 @@ Switch skills within the current task, preserving resolved targets, authorizatio
 - Resolve `APP_ID`, the version string, `VERSION_ID` when needed, and `BUILD_ID` when a build already exists.
 - Configure auth with `asc auth login` or `ASC_*` environment variables.
 - Confirm the intended platform. Use `IOS` unless the app targets another platform. When the release ships on more than one platform, each platform has its own App Store version: run metadata, validation and staging once per platform (`asc versions list --app "APP_ID" --latest` lists them).
-- Keep canonical metadata in `./metadata` when the workflow applies metadata.
+- Keep canonical metadata in `./metadata` when the workflow applies metadata, with one directory per platform for a multi-platform release.
 - Require a dry run before a mutating high-level command, then require `--confirm` for submission.
 
 ## Choose the release lane
