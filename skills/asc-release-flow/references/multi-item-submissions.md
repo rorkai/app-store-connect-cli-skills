@@ -22,22 +22,18 @@ asc game-center app-versions create --app-store-version-id "VERSION_ID" --output
 
 Create only when the intended Game Center app version is absent.
 
-- When the release changes how a leaderboard score is computed (more categories, a total instead of a single best, another unit), check each leaderboard's score range. Game Center drops a submitted score outside `scoreRangeStart`…`scoreRangeEnd`, and the player sees no error:
+- When the release changes how a leaderboard score is computed, compare each leaderboard's `scoreRangeStart` and `scoreRangeEnd` with the highest score the new code can submit. Game Center drops scores outside the range without an error. Report a mismatch; do not change the range without approval:
 
 ```bash
 asc game-center leaderboards list --app "APP_ID" --output table
 asc game-center leaderboards view --id "LEADERBOARD_ID" --output json
 ```
 
-Compare the range with the highest score the new code can submit. Report a mismatch to the user before submission; do not change the range without approval.
-
-- List each leaderboard's versions and flag any in `PREPARE_FOR_SUBMISSION`. That is a metadata change, such as a rename, that still has to ship with this app version:
+- List each leaderboard's versions. A version in `PREPARE_FOR_SUBMISSION`, such as a rename, must ship with this app version: add it as a `gameCenterLeaderboardVersions` item in **Assemble the submission**.
 
 ```bash
-asc api GET /v2/gameCenterLeaderboards/LEADERBOARD_ID/versions
+asc game-center leaderboards v2 versions list --leaderboard-id "LEADERBOARD_ID" --output table
 ```
-
-The public API does not show which component versions are attached to the app version's Game Center section. Ask the user to confirm it in App Store Connect.
 
 ## Assemble the submission
 
