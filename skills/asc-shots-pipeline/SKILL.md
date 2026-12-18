@@ -244,6 +244,11 @@ for LOCALE in "${!LOCALE_UDID[@]}"; do
 done
 ```
 
+Add `--wait-for-label "LABEL"` to `asc screenshots capture` to wait for an
+accessibility label on the target screen after the relaunch, so the capture
+does not fire on a launch or loading screen. It fails after 15 seconds if the
+label never appears.
+
 If you launch manually (outside `asc screenshots capture`), use app launch arguments:
 
 ```bash

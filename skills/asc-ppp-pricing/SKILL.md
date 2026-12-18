@@ -253,9 +253,9 @@ asc subscriptions pricing availability view --subscription-id "SUB_ID"
 ## IAP PPP workflow
 
 ### New IAP: bootstrap the parent and price with `setup`
-Use `setup` to create the product and initial price schedule. Its localization
-flags use the deprecated v1 resource, so add localization through an API 4.4.1
-IAP version after setup.
+Use `setup` to create the product, its first localization, the initial price
+schedule, sale availability, and the App Review screenshot in one run. Setup
+creates or reuses the IAP version and adds the `--locale` localization to it.
 
 ```bash
 asc iap setup \
@@ -263,27 +263,37 @@ asc iap setup \
   --type NON_CONSUMABLE \
   --reference-name "Pro Lifetime" \
   --product-id "com.example.pro.lifetime" \
+  --locale "en-US" \
+  --display-name "Pro Lifetime" \
+  --description "Unlock everything forever" \
   --price "9.99" \
   --base-territory "USA" \
+  --territories "USA,CAN,GBR" \
+  --available-in-new-territories \
+  --review-screenshot "./review.png" \
   --output json
 ```
 
-Capture `.iapId` and `.versionId` from the setup JSON. Setup creates or reuses
-the IAP version; use its `.versionId` for version-scoped metadata:
+Capture `.iapId` and `.versionId` from the setup JSON. Add other locales on
+that version:
 
 ```bash
 asc iap versions localizations list --version-id "VERSION_ID" --paginate --output json
-# If and only if en-US is missing:
-asc iap versions localizations create --version-id "VERSION_ID" --locale "en-US" --name "Pro Lifetime" --description "Unlock everything forever"
-# Otherwise, if and only if the resolved en-US values differ:
-asc iap versions localizations update --localization-id "IAP_LOC_ID" --name "Pro Lifetime" --description "Unlock everything forever"
+# If and only if de-DE is missing:
+asc iap versions localizations create --version-id "VERSION_ID" --locale "de-DE" --name "Pro Lifetime" --description "Alles freischalten, für immer"
+# Otherwise, if and only if the resolved de-DE values differ:
+asc iap versions localizations update --localization-id "IAP_LOC_ID" --name "Pro Lifetime" --description "Alles freischalten, für immer"
 # Otherwise, do nothing.
 ```
 
 Notes:
-- `setup` verifies the created IAP and price schedule by default; verify the
-  version localization with its version-scoped list command. It creates or
-  reuses the IAP version and returns its ID as `.versionId`.
+- `setup` verifies the IAP, localization, current price, availability, and
+  review screenshot by default.
+- Re-running `setup` with an existing `--product-id` reuses every resource whose
+  values match and creates the missing ones. It never updates or deletes: a
+  differing value fails with a conflict that names the field.
+- Use `--all-territories` instead of `--territories` for every territory in
+  Apple's current catalog.
 - Use `--start-date` for scheduled pricing.
 - Use `--tier` or `--price-point-id` when you want deterministic tier- or ID-based setup.
 

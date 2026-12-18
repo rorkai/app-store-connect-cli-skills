@@ -40,6 +40,8 @@ Keep an explicitly requested build. For an App Store release, use its linked bui
 2. Select the requested version. For the current release, keep versions with `appVersionState` of `READY_FOR_DISTRIBUTION` or, only when that field is absent, `appStoreState` of `READY_FOR_SALE`. Choose the newest by `createdDate`.
 3. Pass that version's `relationships.build.data.id` as `--build-id`. If the release or linked build is missing, report that instead of substituting another upload.
 
+When the release's build number is already known, `asc performance diagnostics list --app "APP_ID" --build-number "42" --platform IOS` selects that build directly. Do not use `--latest` for a release: it picks the newest upload, which may be a TestFlight build.
+
 If the CLI confirms the build exists but has no diagnostic data, report that result. Apple needs significant usage and may take several days to collect diagnostics. If the build itself is missing, verify its ID.
 
 - List diagnostic signatures: `asc performance diagnostics list --build-id "BUILD_ID"`
