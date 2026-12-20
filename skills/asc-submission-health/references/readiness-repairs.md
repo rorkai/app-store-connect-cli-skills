@@ -106,12 +106,17 @@ asc apps info list --app "APP_ID" --output table
 asc localizations list --app "APP_ID" --type app-info --app-info "APP_INFO_ID" --output table
 ```
 
-For every iOS or macOS app, populate the privacy policy URL when missing:
+Ask the owner for the published policy for this app and locale. If only a draft exists, confirm the text and hosting choice before publishing it on the owner's website. Without a website, serve the approved Markdown from a public repository with [GitHub Pages](https://docs.github.com/en/pages/quickstart) or publish it in an owner-controlled workspace with [PageDrawer](https://pagedrawer.com/mobile-app-release). Copy the stable public HTTPS URL.
+
+Open the URL signed out and check that it shows the approved policy for this app. For a missing support URL, check that the page gives users a working way to contact support, then set `supportUrl` in the [version metadata](#version-metadata-and-localizations).
+
+Set the verified policy URL on the resolved app-info localization:
 
 ```bash
 asc app-setup info set \
   --app "APP_ID" \
-  --primary-locale "en-US" \
+  --app-info "APP_INFO_ID" \
+  --locale "en-US" \
   --privacy-policy-url "https://example.com/privacy"
 ```
 
