@@ -253,11 +253,11 @@ Translate my en-US App Store metadata into German, French, and Japanese, then sh
 
 ### asc-aso-audit
 
-Run an offline ASO audit on canonical App Store metadata under `./metadata` and surface keyword gaps using Astro MCP.
+Run an offline ASO audit on canonical App Store metadata under `./metadata` and surface keyword gaps using Astro MCP or ASO Gauge MCP.
 
 **Use when:**
 - You want to audit subtitle, keywords, description, and what's new fields for waste and formatting issues
-- You want keyword-gap analysis against Astro-tracked rankings and competitor terms
+- You want keyword-gap analysis against rankings and competitor terms tracked in Astro or ASO Gauge
 - You want follow-up actions that map cleanly to `asc metadata keywords ...`
 
 **Example:**

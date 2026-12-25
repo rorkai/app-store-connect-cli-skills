@@ -1,18 +1,18 @@
 ---
 name: asc-aso-audit
-description: Run an offline ASO audit on canonical App Store metadata under `./metadata` and surface keyword gaps using Astro MCP. Use after pulling metadata with `asc metadata pull`.
+description: Run an offline ASO audit on canonical App Store metadata under `./metadata` and surface keyword gaps using Astro MCP or ASO Gauge MCP. Use after pulling metadata with `asc metadata pull`.
 ---
 
 # asc ASO audit
 
-Run a two-phase ASO audit: offline checks against local metadata files, then keyword gap analysis via Astro MCP.
+Run a two-phase ASO audit: offline checks against local metadata files, then keyword gap analysis via Astro MCP or ASO Gauge MCP, whichever is connected.
 When available, include Apple-generated app tags as a discoverability signal.
 
 ## Preconditions
 
 - Metadata pulled locally into canonical files via `asc metadata pull --app "APP_ID" --version "1.2.3" --dir "./metadata"`.
 - If metadata came from `asc migrate export` or `asc localizations download`, normalize it into the canonical `./metadata` layout before running this skill.
-- For Astro gap analysis: app tracked in Astro MCP (optional — offline checks run without it).
+- For gap analysis: app tracked in Astro (macOS) or ASO Gauge (macOS, Windows, Linux), with its MCP server connected (optional — offline checks run without either).
 - For Apple-generated discoverability tags: `asc app-tags list --app "APP_ID" --output json` works when the API returns tags for the app.
 
 ## Before You Start
@@ -158,9 +158,9 @@ How to check:
 4. Report missing keywords per locale — recommend weaving them naturally into existing sentences
 5. Do NOT flag: Latin-script keywords in non-Latin descriptions (e.g., "quran" in Cyrillic text) — these target separate search paths
 
-## Phase 2: Astro MCP Keyword Gap Analysis
+## Phase 2: Keyword Gap Analysis (Astro MCP or ASO Gauge MCP)
 
-If Astro MCP is available and the app is tracked, run keyword gap analysis. **Run this per store/locale, not just for the US store** — keyword popularity varies dramatically across markets.
+If one of the two is available and the app is tracked, run keyword gap analysis. The steps name Astro's tools; the table below them gives ASO Gauge's. **Run this per store/locale, not just for the US store** — keyword popularity varies dramatically across markets.
 
 ### Steps
 
@@ -178,6 +178,18 @@ If Astro MCP is available and the app is tracked, run keyword gap analysis. **Ru
 
 7. **Surface gaps**: Report all gaps ranked by popularity score (highest first). Include the source (competitor analysis vs. suggestion).
 
+### The Same Steps with ASO Gauge MCP
+
+| Step | Tool |
+|------|------|
+| 1, 5. Current keywords and rankings | `apps` for the `app_id`, then `keywords`: rank, 7-day change, popularity and difficulty, one row per country |
+| 2. Stores already tracked | `grid`: every keyword by country. Use `track_keywords` only when the user separately authorizes tracking setup |
+| 3. Competitors | `audit` with a `country`: `competitors_ahead` gives the apps above this one on its most searched keywords, with their names and subtitles. Read them for terms the metadata lacks |
+| 4. Suggestions | `keyword_ideas` with a `seed` word and a `country` |
+| Before recommending a term | `keyword_scores`: popularity, difficulty, the app's current place and the top 10 for up to 10 `phrases`, without tracking them |
+
+ASO Gauge has no tool that lists every keyword a competitor ranks for. Say so in the report instead of guessing them. A popularity marked as an estimate stays marked in the report.
+
 ### Cross-Field Combo Strategy
 
 When recommending keyword additions, consider how single words combine across indexed fields (title + subtitle + keywords). For example:
@@ -188,8 +200,9 @@ Flag high-value combos in recommendations.
 
 ### Skip Conditions
 
-- Astro MCP not connected → skip with note: "Connect Astro MCP for keyword gap analysis"
-- App not tracked in Astro → skip with note: "Add app to Astro with `mcp__astro__add_app` for gap analysis"
+- Neither connected → skip with note: "Connect Astro MCP or ASO Gauge MCP for keyword gap analysis"
+- Neither connected, and the user asks for a current position → ASO Gauge's hosted server (`https://mcp.asogauge.com/mcp`, no account, 10 checks a day) answers `check_rank` with a `keyword`, a `country` and an `app`. It gives no popularity
+- App not tracked → skip with note: "Add app to Astro with `mcp__astro__add_app`, or to ASO Gauge with `add_app`, for gap analysis"
 - Store not tracked for a locale → report the gap and skip its rankings; tracking setup requires separate authorization
 
 ## Output Format
@@ -220,7 +233,7 @@ Present results as a single audit report. The report covers only the latest vers
 
 **Summary:** X errors, Y warnings across Z locales
 
-#### Keyword Gap Analysis (Astro MCP)
+#### Keyword Gap Analysis (Astro MCP or ASO Gauge MCP)
 
 | Keyword | Popularity | In Metadata? | Suggested Action |
 |---------|-----------|--------------|-----------------|
@@ -237,7 +250,7 @@ Present results as a single audit report. The report covers only the latest vers
 ## Notes
 
 - Offline checks work without any network access — they read local files only.
-- Astro gap analysis is additive — the audit is useful even without it.
+- Gap analysis is additive — the audit is useful even without it.
 - Run this skill after `asc metadata pull` to ensure canonical metadata files are current.
 - For keyword-only follow-up after the audit, prefer the canonical keyword workflow:
   - `asc metadata keywords diff --app "APP_ID" --version "1.2.3" --dir "./metadata"`
