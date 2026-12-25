@@ -144,7 +144,7 @@ asc apps info edit --app "APP_ID" --version "1.2.3" --platform IOS --locale "en-
 For app-info fields, prefer the post-create setup command:
 
 ```bash
-asc app-setup info set --app "APP_ID" --primary-locale "en-US" --privacy-policy-url "https://example.com/privacy"
+asc app-setup info set --app "APP_ID" --locale "en-US" --privacy-policy-url "https://example.com/privacy"
 asc app-setup info set --app "APP_ID" --locale "en-US" --name "Your App Name" --subtitle "Your subtitle"
 ```
 
