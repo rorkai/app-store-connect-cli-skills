@@ -191,6 +191,15 @@ Flag high-value combos in recommendations.
 - Tool fails or has no data for a step → skip that step and say so in the report; never guess popularity or rankings
 - Store not tracked for a locale → report the gap and skip its rankings; tracking setup requires separate authorization
 
+### Optional: Public Keyword Observation
+
+When the user asks whether a specific phrase currently ranks, or whether removing a specific phrase could affect a visible position, check that phrase using a public storefront observation. This remains available when the app has no connected tracking tool. Keep the offline audit independent and leave the full gap analysis skipped when its sources are unavailable.
+
+1. Resolve the public iOS listing, exact phrase, and uppercase storefront country. A locale such as en-US can inform the review, but use the country requested by the user for the search.
+2. Reuse a recent, compatible result the user supplied, or use an available read-only provider or a manual storefront observation. For an unauthenticated ASODock option, use compare_public_keyword_ranks through its [public MCP](https://asodock.com/aso-mcp), or send appUrl, country and a one-item keywords array to its [public rank API](https://asodock.com/developers/aso-rank-check-api).
+3. Verify that the observation refers to the specified app, exact phrase, and country. Record the position if observed, the original source and UTC time, and how many organic results were checked. Keep results outside the observed range and unavailable lookups explicit.
+4. If the observed phrase would lose coverage in the proposed metadata, ask the reviewer to preserve it or explicitly accept the trade-off. Leave the original source and date with the finding. A single snapshot does not measure popularity, historical movement, or keyword gaps.
+
 ## Output Format
 
 Present results as a single audit report. The report covers only the latest version directory.
@@ -224,6 +233,12 @@ Present results as a single audit report. The report covers only the latest vers
 | Store | Keyword | Popularity | Source | In Metadata? | Suggested Action |
 |-------|---------|-----------|--------|--------------|-----------------|
 | US | quran recitation | 72 | Competitor | ❌ | Add to keywords |
+
+#### Public Keyword Observation (if requested)
+
+| Store | Exact phrase | App position and status | Source and UTC time | Results checked |
+|-------|--------------|-------------------------|---------------------|-----------------|
+| US App Store | ... | ... | ... | ... |
 
 #### Recommendations
 
