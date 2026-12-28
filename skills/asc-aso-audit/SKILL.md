@@ -168,7 +168,7 @@ If a keyword research tool is connected and tracks the app, run keyword gap anal
 
 2. **Check multi-store tracking**: Query existing tracking for each locale's App Store territory. Report untracked stores as unavailable and continue the audit. Add apps or keywords to tracking only when the user separately authorizes tracking setup; empty rankings for an untracked store do not prove poor performance.
 
-3. **Extract competitor keywords**: Look up the keywords that 3-5 top competitor apps rank for. If the tool starts from a keyword instead of an app, use the app's most relevant tracked keywords. This is the highest-value step — it reveals keywords competitors rank for that you don't. Run this per store when possible.
+3. **Extract competitor keywords**: Look up the keywords that 3-5 top competitor apps rank for. If the tool starts from a keyword instead of an app, use the app's most relevant tracked keywords and report the results as ideas, not as competitor rankings. This is the highest-value step — it reveals keywords competitors rank for that you don't. Run this per store when possible.
 
 4. **Get suggestions**: Look up more keyword suggestions for the app or its category.
 
