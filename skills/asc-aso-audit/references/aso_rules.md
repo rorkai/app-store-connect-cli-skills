@@ -1,6 +1,6 @@
 # ASO Rules Reference
 
-Rules enforced by the asc-aso-audit skill. Each rule links to the check that tests it.
+Rules behind the checks of the asc-aso-audit skill.
 
 ## Indexing Rules
 

@@ -29,7 +29,7 @@ When available, include Apple-generated app tags as a discoverability signal.
 
 ## Phase 1: Offline Checks
 
-Run these 5 checks against the local metadata directory. No network calls required.
+Run the 6 numbered checks against the local metadata directory. They need no network calls; the two optional sections do.
 
 ### 1. Keyword Waste
 
@@ -160,23 +160,21 @@ How to check:
 
 ## Phase 2: Keyword Gap Analysis
 
-If a keyword research tool is connected and tracks the app, run keyword gap analysis. The steps say what to look up; use the connected tool's own calls for them. **Run this per store/locale, not just for the US store** — keyword popularity varies dramatically across markets.
+If a keyword research tool is connected and tracks the app, run keyword gap analysis. Look through all connected tools, including ones you have to search for, before deciding that there is none. The steps say what to look up; use the tool's own calls for them. **Run this per store/locale, not just for the US store** — keyword popularity varies dramatically across markets.
 
 ### Steps
 
-1. **Get current keywords**: Retrieve the app's tracked keywords and their current rankings.
+1. **Get current keywords**: Retrieve the app's tracked keywords and their current rankings in each store.
 
-2. **Check multi-store tracking**: Query existing tracking for each locale's App Store territory. Report untracked stores as unavailable and continue the audit. Add keywords to tracking only when the user separately authorizes tracking setup; empty rankings for an untracked store do not prove poor performance.
+2. **Check multi-store tracking**: Query existing tracking for each locale's App Store territory. Report untracked stores as unavailable and continue the audit. Add apps or keywords to tracking only when the user separately authorizes tracking setup; empty rankings for an untracked store do not prove poor performance.
 
-3. **Extract competitor keywords**: Look up the keywords that 3-5 top competitor apps rank for. This is the highest-value step — it reveals keywords competitors rank for that you don't. Run this per store when possible.
+3. **Extract competitor keywords**: Look up the keywords that 3-5 top competitor apps rank for. If the tool starts from a keyword instead of an app, use the app's most relevant tracked keywords and report the results as ideas, not as competitor rankings. This is the highest-value step — it reveals keywords competitors rank for that you don't. Run this per store when possible.
 
-4. **Get suggestions**: Look up more keyword suggestions, based on the app's category.
+4. **Get suggestions**: Look up more keyword suggestions for the app or its category.
 
-5. **Check current rankings**: Look up where the app currently ranks for tracked keywords in each store.
+5. **Diff against metadata**: Compare suggested and competitor keywords against the tokens present in `subtitle`, `name` (if available), and `keywords` fields from the local metadata. A phrase is covered when all of its words, in singular or plural, are in these fields.
 
-6. **Diff against metadata**: Compare suggested and competitor keywords against the tokens present in `subtitle`, `name` (if available), and `keywords` fields from the local metadata.
-
-7. **Surface gaps**: Report all gaps ranked by popularity score (highest first). Include the source (competitor analysis vs. suggestion).
+6. **Surface gaps**: Leave out other apps' names and terms that don't describe the app. Report the remaining gaps ranked by popularity score (highest first), with the store and the source (competitor analysis vs. suggestion). When an addition and its comma don't fit in the `keywords` field, name the keyword to remove.
 
 ### Cross-Field Combo Strategy
 
@@ -190,7 +188,7 @@ Flag high-value combos in recommendations.
 
 - No keyword research tool connected → skip with note: "Connect a keyword research tool for keyword gap analysis"
 - App not tracked in the tool → skip with note: "Add the app to your keyword research tool for gap analysis"
-- Tool has no data for a step → skip that step and say so in the report; never guess popularity or rankings
+- Tool fails or has no data for a step → skip that step and say so in the report; never guess popularity or rankings
 - Store not tracked for a locale → report the gap and skip its rankings; tracking setup requires separate authorization
 
 ## Output Format
@@ -223,9 +221,9 @@ Present results as a single audit report. The report covers only the latest vers
 
 #### Keyword Gap Analysis ([tool name])
 
-| Keyword | Popularity | In Metadata? | Suggested Action |
-|---------|-----------|--------------|-----------------|
-| quran recitation | 72 | ❌ | Add to keywords |
+| Store | Keyword | Popularity | Source | In Metadata? | Suggested Action |
+|-------|---------|-----------|--------|--------------|-----------------|
+| US | quran recitation | 72 | Competitor | ❌ | Add to keywords |
 
 #### Recommendations
 
