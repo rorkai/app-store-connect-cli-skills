@@ -172,9 +172,9 @@ If a keyword research tool is connected and tracks the app, run keyword gap anal
 
 4. **Get suggestions**: Look up more keyword suggestions for the app or its category.
 
-5. **Diff against metadata**: Compare suggested and competitor keywords against the tokens present in `subtitle`, `name` (if available), and `keywords` fields from the local metadata. A phrase is covered when all of its words are in these fields.
+5. **Diff against metadata**: Compare suggested and competitor keywords against the tokens present in `subtitle`, `name` (if available), and `keywords` fields from the local metadata. A phrase is covered when all of its words, in singular or plural, are in these fields.
 
-6. **Surface gaps**: Leave out other apps' names and terms that don't describe the app. Report the remaining gaps ranked by popularity score (highest first), with the store and the source (competitor analysis vs. suggestion). When the `keywords` field is full, name the keyword to remove.
+6. **Surface gaps**: Leave out other apps' names and terms that don't describe the app. Report the remaining gaps ranked by popularity score (highest first), with the store and the source (competitor analysis vs. suggestion). When an addition and its comma don't fit in the `keywords` field, name the keyword to remove.
 
 ### Cross-Field Combo Strategy
 
