@@ -1,18 +1,18 @@
 ---
 name: asc-aso-audit
-description: Run an offline ASO audit on canonical App Store metadata under `./metadata` and surface keyword gaps using Astro MCP. Use after pulling metadata with `asc metadata pull`.
+description: Run an offline ASO audit on canonical App Store metadata under `./metadata` and surface keyword gaps with any connected keyword research tool. Use after pulling metadata with `asc metadata pull`.
 ---
 
 # asc ASO audit
 
-Run a two-phase ASO audit: offline checks against local metadata files, then keyword gap analysis via Astro MCP.
+Run a two-phase ASO audit: offline checks against local metadata files, then keyword gap analysis with any connected keyword research tool.
 When available, include Apple-generated app tags as a discoverability signal.
 
 ## Preconditions
 
 - Metadata pulled locally into canonical files via `asc metadata pull --app "APP_ID" --version "1.2.3" --dir "./metadata"`.
 - If metadata came from `asc migrate export` or `asc localizations download`, normalize it into the canonical `./metadata` layout before running this skill.
-- For Astro gap analysis: app tracked in Astro MCP (optional — offline checks run without it).
+- For keyword gap analysis: a connected keyword research tool, such as an MCP server, that tracks the app (optional — offline checks run without it).
 - For Apple-generated discoverability tags: `asc app-tags list --app "APP_ID" --output json` works when the API returns tags for the app.
 
 ## Before You Start
@@ -158,21 +158,21 @@ How to check:
 4. Report missing keywords per locale — recommend weaving them naturally into existing sentences
 5. Do NOT flag: Latin-script keywords in non-Latin descriptions (e.g., "quran" in Cyrillic text) — these target separate search paths
 
-## Phase 2: Astro MCP Keyword Gap Analysis
+## Phase 2: Keyword Gap Analysis
 
-If Astro MCP is available and the app is tracked, run keyword gap analysis. **Run this per store/locale, not just for the US store** — keyword popularity varies dramatically across markets.
+If a keyword research tool is connected and tracks the app, run keyword gap analysis. The steps say what to look up; use the connected tool's own calls for them. **Run this per store/locale, not just for the US store** — keyword popularity varies dramatically across markets.
 
 ### Steps
 
-1. **Get current keywords**: Call `get_app_keywords` with the app ID to retrieve tracked keywords and their current rankings.
+1. **Get current keywords**: Retrieve the app's tracked keywords and their current rankings.
 
-2. **Check multi-store tracking**: Query existing tracking for each locale's App Store territory. Report untracked stores as unavailable and continue the audit. Use `add_keywords` only when the user separately authorizes tracking setup; empty rankings for an untracked store do not prove poor performance.
+2. **Check multi-store tracking**: Query existing tracking for each locale's App Store territory. Report untracked stores as unavailable and continue the audit. Add keywords to tracking only when the user separately authorizes tracking setup; empty rankings for an untracked store do not prove poor performance.
 
-3. **Extract competitor keywords**: Call `extract_competitors_keywords` with 3-5 top competitor app IDs to find keyword gaps. This is the highest-value Astro tool — it reveals keywords competitors rank for that you don't. Run this per store when possible.
+3. **Extract competitor keywords**: Look up the keywords that 3-5 top competitor apps rank for. This is the highest-value step — it reveals keywords competitors rank for that you don't. Run this per store when possible.
 
-4. **Get suggestions**: Call `get_keyword_suggestions` with the app ID for additional recommendations based on category analysis.
+4. **Get suggestions**: Look up more keyword suggestions, based on the app's category.
 
-5. **Check current rankings**: Call `search_rankings` to see where the app currently ranks for tracked keywords in each store.
+5. **Check current rankings**: Look up where the app currently ranks for tracked keywords in each store.
 
 6. **Diff against metadata**: Compare suggested and competitor keywords against the tokens present in `subtitle`, `name` (if available), and `keywords` fields from the local metadata.
 
@@ -188,8 +188,9 @@ Flag high-value combos in recommendations.
 
 ### Skip Conditions
 
-- Astro MCP not connected → skip with note: "Connect Astro MCP for keyword gap analysis"
-- App not tracked in Astro → skip with note: "Add app to Astro with `mcp__astro__add_app` for gap analysis"
+- No keyword research tool connected → skip with note: "Connect a keyword research tool for keyword gap analysis"
+- App not tracked in the tool → skip with note: "Add the app to your keyword research tool for gap analysis"
+- Tool has no data for a step → skip that step and say so in the report; never guess popularity or rankings
 - Store not tracked for a locale → report the gap and skip its rankings; tracking setup requires separate authorization
 
 ## Output Format
@@ -220,7 +221,7 @@ Present results as a single audit report. The report covers only the latest vers
 
 **Summary:** X errors, Y warnings across Z locales
 
-#### Keyword Gap Analysis (Astro MCP)
+#### Keyword Gap Analysis ([tool name])
 
 | Keyword | Popularity | In Metadata? | Suggested Action |
 |---------|-----------|--------------|-----------------|
@@ -237,7 +238,7 @@ Present results as a single audit report. The report covers only the latest vers
 ## Notes
 
 - Offline checks work without any network access — they read local files only.
-- Astro gap analysis is additive — the audit is useful even without it.
+- Keyword gap analysis is additive — the audit is useful even without it.
 - Run this skill after `asc metadata pull` to ensure canonical metadata files are current.
 - For keyword-only follow-up after the audit, prefer the canonical keyword workflow:
   - `asc metadata keywords diff --app "APP_ID" --version "1.2.3" --dir "./metadata"`
