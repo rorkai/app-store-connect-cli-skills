@@ -89,9 +89,9 @@ asc release stage \
   --confirm
 ```
 
-`--metadata-dir` takes the canonical metadata root that contains `app-info/` and `version/<version>/`, the same layout as `asc metadata push --dir`. Use `--copy-metadata-from "1.2.2"` instead of `--metadata-dir` when carrying localization metadata forward. Add `--strict-validate` when warnings should fail the stage.
+`--metadata-dir` takes the canonical metadata root that contains `app-info/` and `version/<version>/`, the same layout as `asc metadata push --dir`. Use `--copy-metadata-from "1.2.2"` instead of `--metadata-dir` when carrying localization metadata forward; it also copies the old What's New, so write the new text after the stage finishes. Add `--strict-validate` when warnings should fail the stage.
 
-If the metadata plan contains deletes, the dry run and confirmed run both require `--allow-deletes`. Review those deletes first; the flag also disables fallback to an existing locale when that locale is absent locally.
+If the metadata plan contains deletes, the dry run and confirmed run both require `--allow-deletes`. The stage preview shows only counts, so list the deletes first with `asc metadata push --app "APP_ID" --version "1.2.3" --dir "./metadata" --allow-deletes --dry-run`; the flag also disables fallback to an existing locale when that locale is absent locally.
 
 Use `--routing-coverage-file "./coverage.geojson"` when the release includes routing app coverage. This experimental step validates the GeoJSON before mutation and stages it before readiness checks.
 

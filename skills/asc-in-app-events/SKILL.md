@@ -42,13 +42,14 @@ Replace the date variables with the agreed schedule before creating:
 asc app-events create \
   --app "APP_ID" --name "Summer Challenge" --event-type CHALLENGE \
   --start "$START_RFC3339" --end "$END_RFC3339" \
-  --publish-start "$PUBLISH_START_RFC3339" \
+  --publish-start "$PUBLISH_START_RFC3339" --territories "USA,CAN" \
   --deep-link "myapp://event/summer" --primary-locale en-US \
   --purchase-requirement NO_COST_ASSOCIATED \
   --priority NORMAL --purpose APPROPRIATE_FOR_ALL_USERS --output json
 ```
 
-`--name` is the internal reference name, limited to 64 characters. Retain the
+`--territories` is required with a schedule; `all` selects every territory the app
+is available in. `--name` is the internal reference name, limited to 64 characters. Retain the
 returned event ID. For an existing event, use `asc app-events update` instead of
 creating a replacement; check its help for the fields being changed.
 

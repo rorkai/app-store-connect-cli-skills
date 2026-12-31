@@ -177,14 +177,14 @@ asc apps info edit --app "APP_ID" --version-id "VERSION_ID" --locale "nl-NL" \
 
 For app-level fields:
 ```bash
-# Subtitle/name (app-info localization) is managed via app-info localizations.
-# Use the app-info localization .strings + upload flow; there is no app-infos localizations command.
-#
-# 1) Edit: ./app-info-localizations/nl-NL.strings
-# "subtitle" = "Leer tafels spelenderwijs";
-#
-# 2) Upload:
-asc localizations upload --app "APP_ID" --type app-info --app-info "APP_INFO_ID" --path "./app-info-localizations"
+# Subtitle, name, and privacy URLs of a locale that already exists:
+asc localizations update --app "APP_ID" --type app-info --locale "nl-NL" --subtitle "Leer tafels spelenderwijs"
+```
+
+To remove a language (since 7.27.0), preview with `--dry-run`, then rerun with
+`--confirm`. For its name and subtitle, replace `--version` with `--type app-info`:
+```bash
+asc localizations delete --app "APP_ID" --version "1.2.3" --locale "nl-NL" --dry-run
 ```
 
 ### Step 5: Verify
