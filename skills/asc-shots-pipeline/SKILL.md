@@ -172,6 +172,11 @@ asc screenshots upload \
   --output json
 ```
 
+Since 7.27.0, a rerun skips pictures that are already uploaded; with older versions,
+add `--skip-existing`, or the rerun uploads them twice. To make the remote set match
+the folder, preview with `--replace --dry-run`, then run with `--replace --confirm`.
+`--replace` also needs `--app "APP_ID"`.
+
 List or validate before upload when needed:
 
 ```bash

@@ -49,6 +49,7 @@ Use this skill when you need to create or renew signing assets for iOS/macOS app
      - `asc pass-type-ids certificates list --pass-type-id "PASS_TYPE_ID" --paginate`
 4. Create a provisioning profile:
    - `asc profiles create --name "AppStore Profile" --profile-type IOS_APP_STORE --bundle "BUNDLE_ID" --certificate "CERT_ID"`
+   - Since 7.27.0, `--bundle` also takes `com.example.app`; older versions need the resource ID from `asc bundle-ids list`.
    - Include devices for development/ad-hoc:
      - `asc profiles create --name "Dev Profile" --profile-type IOS_APP_DEVELOPMENT --bundle "BUNDLE_ID" --certificate "CERT_ID" --device "DEVICE_ID"`
 5. Download the profile:
@@ -64,11 +65,12 @@ Use this skill when you need to create or renew signing assets for iOS/macOS app
 
 ## Rotation and cleanup
 Revoke or delete only the certificates and profiles the user names; confirm IDs with a list or view first.
+- Move an existing profile to a new certificate, under the same name (since 7.27.0). It takes the matching certificate with the latest expiration date and revokes none:
+  - `asc signing fetch --bundle-id "com.example.app" --profile-type IOS_APP_STORE --force-for-new-certificate --dry-run`, then with `--confirm`
 - Revoke old certificates:
   - `asc certificates revoke --id "CERT_ID" --confirm`
 - Audit remote provisioning profiles before deleting or rotating:
-  - `asc profiles list --profile-state ACTIVE,INVALID --paginate --output json`
-  - Apple `profileState` is not a complete expiration signal: some profiles can have a past `expirationDate` while still reporting `ACTIVE`. For true expired-profile audits, compare `expirationDate` against the current date instead of relying only on `INVALID`.
+  - `asc profiles list --stale-only --output json` lists invalid and expired profiles, including expired ones that Apple still reports as `ACTIVE`.
 - Delete old profiles:
   - `asc profiles delete --id "PROFILE_ID" --confirm`
 - Clean local Xcode provisioning profiles:

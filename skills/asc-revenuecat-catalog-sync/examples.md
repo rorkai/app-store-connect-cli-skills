@@ -174,7 +174,7 @@ Goal: model recommended entitlement behavior by product type.
    ```
 
 4. Resolve zero/one/many mutable versions and finish each product's own
-   version-scoped localization and review image. Every create below is
+   version-scoped localization and App Review screenshot. Every create below is
    conditional on the preceding fully paginated read returning zero matches:
 
    ```bash
@@ -186,9 +186,9 @@ Goal: model recommended entitlement behavior by product type.
    # If zero localizations, create; if one differs, update it by its resolved ID;
    # if one matches, reuse; if more than one, stop:
    asc iap versions localizations create --version-id "LIFETIME_VERSION_ID" --locale "en-US" --name "Lifetime" --description "Unlock lifetime access." --output json
-   asc iap versions images list --version-id "LIFETIME_VERSION_ID" --paginate --output json
-   # If zero images, upload; if one proven match, reuse; otherwise stop:
-   asc iap versions images create --version-id "LIFETIME_VERSION_ID" --file "./lifetime-review.png" --output json
+   asc iap review-screenshots view --iap-id "LIFETIME_IAP_ID" --output json
+   # If missing, upload; if it is a proven match, reuse; otherwise stop:
+   asc iap review-screenshots create --iap-id "LIFETIME_IAP_ID" --file "./lifetime-review.png" --output json
 
    asc iap versions list --iap-id "COINS_IAP_ID" --state PREPARE_FOR_SUBMISSION --paginate --output json
    # If zero versions, create; if one, reuse; if more than one, stop:
@@ -197,16 +197,16 @@ Goal: model recommended entitlement behavior by product type.
    # If zero localizations, create; if one differs, update it by its resolved ID;
    # if one matches, reuse; if more than one, stop:
    asc iap versions localizations create --version-id "COINS_VERSION_ID" --locale "en-US" --name "Coins 100" --description "Add 100 coins." --output json
-   asc iap versions images list --version-id "COINS_VERSION_ID" --paginate --output json
-   # If zero images, upload; if one proven match, reuse; otherwise stop:
-   asc iap versions images create --version-id "COINS_VERSION_ID" --file "./coins-100-review.png" --output json
+   asc iap review-screenshots view --iap-id "COINS_IAP_ID" --output json
+   # If missing, upload; if it is a proven match, reuse; otherwise stop:
+   asc iap review-screenshots create --iap-id "COINS_IAP_ID" --file "./coins-100-review.png" --output json
    ```
 
-   Update an existing localization only when its resolved values differ. For an
-   image, zero matches means upload and one proven matching image means reuse.
-   More than one match, a differing image, or an image that cannot be proven to
-   match must stop and be reported: `images update` changes upload state only,
-   it cannot replace the file, and this workflow never deletes resources.
+   Update an existing localization only when its resolved values differ. For a
+   review screenshot, none means upload and a proven match means reuse. A
+   differing screenshot, or one that cannot be proven to match, must stop and be
+   reported: replacing it deletes the old one, and this workflow never deletes
+   resources.
 
 5. Gate all resolved IAPs before any RevenueCat creation or attachment:
 
@@ -237,9 +237,9 @@ Goal: make apply mode safe and repeatable in team workflows.
      Step D
    - preserve each product's own identifiers, names, periods, prices, locales,
      and image paths; never reuse one product's template values for another
-   - reconcile version-scoped metadata and review screenshots/images; upload a
-     missing image, reuse a proven match, and stop on a differing or ambiguous
-     image because this no-delete workflow cannot replace it
+   - reconcile version-scoped metadata and review screenshots; upload a
+     missing one, reuse a proven match, and stop on a differing or ambiguous
+     one because this no-delete workflow cannot replace it
    - read IAP pricing summary and availability separately; only a summary `404`
      means no schedule, and only an availability-parent `404` means missing
      availability; every other error stops that item

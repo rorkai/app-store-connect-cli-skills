@@ -58,7 +58,7 @@ asc workflow run beta BUILD_ID:123456789 GROUP_ID:abcdef
 asc workflow run release --resume "release-20260312T120000Z-deadbeef"
 ```
 
-Do not pass extra `KEY:VALUE` params with `--resume`; the saved workflow file, params, and persisted outputs are reused.
+Do not pass extra `KEY:VALUE` params with `--resume`; the saved workflow file, params, and persisted outputs are reused. Since 7.27.0, credentials that asc reads itself, such as `ASC_PRIVATE_KEY` or `ASC_BEARER_TOKEN`, are not saved when passed as params: on resume, load them with `--env-file`, export them, or pass the param again. If the environment had another value when the run started, only the param is accepted. A run that finished successfully cannot be resumed; start a new one.
 
 ## File location and format
 

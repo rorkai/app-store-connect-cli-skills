@@ -21,12 +21,14 @@ Use this skill when managing TestFlight testers, groups, and build distribution.
   - `asc testflight testers list --app "APP_ID" --paginate`
   - `asc testflight testers add --app "APP_ID" --email "tester@example.com" --group "Beta Testers"`
   - Re-running `add` for an existing tester adds only the missing groups and builds, prints the existing tester, and exits 0.
+  - `asc testflight testers remove --app "APP_ID" --email "tester@example.com" --confirm` deletes the tester from every app and group. For a tester without an email address, pass `--id "TESTER_ID"` instead (since 7.27.0).
   - `asc testflight testers invite --app "APP_ID" --email "tester@example.com"`
 
 ## Distribute builds
 - `asc builds add-groups --build-id "BUILD_ID" --group "GROUP_ID"`
 - Remove from group:
   - `asc builds remove-groups --build-id "BUILD_ID" --group "GROUP_ID" --confirm`
+- App Review checks one build of a version at a time. Submit with `asc testflight review submit --build-id "BUILD_ID" --confirm`; add `--wait` (since 7.27.0) to wait until no other build of that version is in review.
 
 ## Inspect a build's groups
 - `asc testflight groups list --build-id "BUILD_ID" --output table`
@@ -39,6 +41,7 @@ Use this skill when managing TestFlight testers, groups, and build distribution.
 
 ## What to Test notes
 - `asc builds test-notes create --build-id "BUILD_ID" --locale "en-US" --whats-new "Test instructions"`
+- Copy an earlier build's notes in every language (since 7.27.0): `asc builds test-notes create --build-id "BUILD_ID" --from "EARLIER_BUILD_ID" --dry-run`, then again without `--dry-run`.
 - `asc builds test-notes update --localization-id "LOCALIZATION_ID" --whats-new "Updated notes"`
 
 ## Notes

@@ -32,7 +32,7 @@ Fix missing localization, pricing, availability, review screenshots, and promoti
 
 ## Attach subscriptions for first review
 
-The public API cannot perform the first-review subscription selection. Inspect the web-session state:
+To send a first subscription together with the app version, use `asc review submit --subscription-id "SUB_ID"` from `asc-release-flow`; it needs no web session. To select it in the web session instead, inspect the state:
 
 ```bash
 asc web review subscriptions list --app "APP_ID"
@@ -62,7 +62,7 @@ Do not build workflows around `asc subscriptions review submit`; it was removed 
 
 ## Prepare a subscription version
 
-Use this public-API flow for an existing review submission. It does not replace first-review web attachment.
+Use this public-API flow for an existing review submission. Until the app has had a subscription approved, the app version must be in the same submission.
 
 Resolve a `PREPARE_FOR_SUBMISSION` version:
 
@@ -200,6 +200,8 @@ Upload a missing legacy review screenshot when diagnostics request one:
 asc iap review-screenshots create --iap-id "IAP_ID" --file "./review.png"
 ```
 
+To replace the screenshot, add `--replace --confirm` (since 7.27.0; with older versions, run `asc iap review-screenshots delete` first). `asc subscriptions review screenshots create` works the same way.
+
 Do not build workflows around `asc iap submit`; it was removed in 5.0.0.
 
 Resolve a version-scoped IAP:
@@ -214,7 +216,7 @@ asc iap versions list \
 
 Branch before writing:
 
-- Zero versions: create one and capture `.data.id` as `IAP_VERSION_ID`.
+- Zero versions: run the list again without `--state`. A `READY_FOR_REVIEW` version is locked by a draft submission: remove its review item, edit the version, and add it again. Otherwise create one and capture `.data.id` as `IAP_VERSION_ID`.
 - One version: reuse `.data[0].id`.
 - More than one: stop and require an explicit version ID.
 
@@ -234,7 +236,7 @@ asc iap versions localizations update --localization-id "IAP_LOC_ID" --name "Pre
 
 Create only when `en-US` is absent. Update only when one resolved localization differs.
 
-Resolve images before writing:
+Resolve promotional images before writing. They are not the App Review screenshot:
 
 ```bash
 asc iap versions images list --version-id "IAP_VERSION_ID" --paginate --output json
@@ -243,14 +245,14 @@ asc iap versions images list --version-id "IAP_VERSION_ID" --paginate --output j
 Create an image only when the intended file is absent:
 
 ```bash
-asc iap versions images create --version-id "IAP_VERSION_ID" --file "./review.png"
+asc iap versions images create --version-id "IAP_VERSION_ID" --file "./promotional.png"
 ```
 
 Treat replacement as a separate confirmed branch:
 
 ```bash
 asc iap versions images delete --image-id "IAP_IMAGE_ID" --confirm
-asc iap versions images create --version-id "IAP_VERSION_ID" --file "./review.png"
+asc iap versions images create --version-id "IAP_VERSION_ID" --file "./promotional.png"
 ```
 
 Inspect the version and return its ID to `asc-release-flow`:

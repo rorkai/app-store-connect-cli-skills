@@ -107,6 +107,11 @@ asc screenshots upload --version-localization "LOC_ID" --path "./resized" --devi
 asc screenshots upload --version-localization "LOC_ID" --path "./resized" --device-type "IPHONE_65"
 ```
 
+Since 7.27.0, a rerun skips pictures that are already uploaded; with older versions,
+add `--skip-existing`, or the rerun uploads them twice. To make the remote set match
+the folder, preview with `--replace --dry-run`, then run with `--replace --confirm`.
+`--replace` also needs `--app "APP_ID"`.
+
 ## Guardrails
 
 - Treat `asc screenshots sizes --all` as authoritative; Apple size requirements change.
