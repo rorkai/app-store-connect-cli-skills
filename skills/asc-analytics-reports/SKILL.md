@@ -163,7 +163,7 @@ lowercase MD5 digest with `checksum`. Use local system tools such as:
 
 ```bash
 actual_size="$(wc -c < "$SEGMENT_FILE" | tr -d ' ')"
-actual_md5="$(openssl dgst -md5 -r "$SEGMENT_FILE" | awk '{print tolower($1)}')"
+actual_md5="$(openssl dgst -md5 -r "$SEGMENT_FILE" | cut -d ' ' -f1 | tr '[:upper:]' '[:lower:]')"
 expected_md5="$(printf '%s' "$CHECKSUM" | tr '[:upper:]' '[:lower:]')"
 ```
 
